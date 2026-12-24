@@ -1,0 +1,11 @@
+import { type InterpolationPoint } from "@signal-app/core";
+import type { ClipboardData } from "../entities/clipboardTypes";
+import type { ControlEditorMutator } from "./type";
+export declare const removeItems: (ids: readonly number[]) => ControlEditorMutator<void>;
+export declare const moveItems: (ids: readonly number[], deltaTick: number, deltaValue: number, maxValue: number) => ControlEditorMutator<void>;
+export declare const removeRedundantItems: (ids: readonly number[]) => ControlEditorMutator<void>;
+export declare const duplicateItems: (ids: readonly number[]) => ControlEditorMutator<readonly number[]>;
+export declare const createOrUpdateItemValue: (selectedItemIds: readonly number[], value: number, tick: number) => ControlEditorMutator<void>;
+export declare const updateItemsInRangeWithEasing: (from: InterpolationPoint, to: InterpolationPoint, quantizeFloor: (tick: number) => number, quantizeUnit: number, easing: (t: number) => number) => ControlEditorMutator<void>;
+export declare const updateItemsInRange: (from: InterpolationPoint, to: InterpolationPoint, quantizeFloor: (tick: number) => number, quantizeUnit: number) => ControlEditorMutator<void>;
+export declare const pasteItemsAtPosition: (data: ClipboardData, position: number) => ControlEditorMutator<void>;

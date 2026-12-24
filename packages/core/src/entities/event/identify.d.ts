@@ -1,0 +1,20 @@
+import type { ControllerEvent, EndOfTrackEvent, PitchBendEvent, ProgramChangeEvent, SequencerSpecificEvent, SetTempoEvent, TimeSignatureEvent, TrackNameEvent } from "midifile-ts";
+import type { NoteEvent, TrackEvent, TrackEventOf } from "./TrackEvent";
+export declare const isNoteEvent: (e: TrackEvent) => e is NoteEvent;
+export declare const isTrackNameEvent: (e: TrackEvent) => e is TrackEventOf<TrackNameEvent>;
+export declare const isProgramChangeEvent: (e: TrackEvent) => e is TrackEventOf<ProgramChangeEvent>;
+export declare const isPitchBendEvent: (e: TrackEvent) => e is TrackEventOf<PitchBendEvent>;
+export declare const isEndOfTrackEvent: (e: TrackEvent) => e is TrackEventOf<EndOfTrackEvent>;
+export declare const isSetTempoEvent: (e: TrackEvent) => e is TrackEventOf<SetTempoEvent>;
+export declare const isTimeSignatureEvent: (e: TrackEvent) => e is TrackEventOf<TimeSignatureEvent>;
+export declare const isControllerEvent: (e: TrackEvent) => e is TrackEventOf<ControllerEvent>;
+export declare const isControllerEventWithType: (controllerType: number) => (e: TrackEvent) => e is TrackEventOf<ControllerEvent>;
+export declare const isVolumeEvent: (e: TrackEvent) => e is TrackEventOf<ControllerEvent>;
+export declare const isPanEvent: (e: TrackEvent) => e is TrackEventOf<ControllerEvent>;
+export declare const isModulationEvent: (e: TrackEvent) => e is TrackEventOf<ControllerEvent>;
+export declare const isExpressionEvent: (e: TrackEvent) => e is TrackEventOf<ControllerEvent>;
+export declare const isSequencerSpecificEvent: (e: TrackEvent) => e is TrackEventOf<SequencerSpecificEvent>;
+export declare const isRedundantEvents: <T extends TrackEvent>(event: Omit<T, "id"> & {
+    subtype?: string;
+    controllerType?: number;
+}) => (e: TrackEvent) => boolean;

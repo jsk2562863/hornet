@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>清理 Hornet 旧缓存</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #141821;
+        color: #e6ecf6;
+        font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main {
+        width: min(560px, calc(100vw - 48px));
+        margin: 12vh auto 0;
+        padding: 28px;
+        border: 1px solid #2d3648;
+        border-radius: 12px;
+        background: #1b2130;
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 20px;
+      }
+      p {
+        margin: 0 0 18px;
+        color: #aeb9cc;
+        white-space: pre-wrap;
+      }
+      button {
+        padding: 8px 16px;
+        border: 1px solid #5b6b86;
+        border-radius: 6px;
+        background: #2c3850;
+        color: #e6ecf6;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>清理 Hornet 旧缓存</h1>
+      <p id="status">正在注销旧的 Service Worker 并清理缓存…</p>
+      <button id="open" hidden type="button">打开 Hornet</button>
+    </main>
+    <script>
+      ;(async () => {
+        const status = document.getElementById("status")
+        const open = document.getElementById("open")
+        let workerCount = 0
+        let cacheCount = 0
+        try {
+          if ("serviceWorker" in navigator) {
+            const registrations = await navigator.serviceWorker.getRegistrations()
+            workerCount = registrations.length
+            await Promise.all(
+              registrations.map((registration) => registration.unregister()),
+            )
+          }
+          if ("caches" in window) {
+            const keys = await caches.keys()
+            cacheCount = keys.length
+            await Promise.all(keys.map((key) => caches.delete(key)))
+          }
+          status.textContent =
+            `已注销 ${workerCount} 个 Service Worker，清理 ${cacheCount} 个缓存。\n` +
+            "正在打开新版 Hornet…"
+          window.setTimeout(() => {
+            window.location.replace(`/edit?reset=${Date.now()}`)
+          }, 1200)
+        } catch (error) {
+          status.textContent = `清理失败：${
+            error instanceof Error ? error.message : String(error)
+          }`
+          open.hidden = false
+        }
+        open.addEventListener("click", () => {
+          window.location.replace(`/edit?reset=${Date.now()}`)
+        })
+      })()
+    </script>
+  </body>
+</html>
