@@ -28,7 +28,7 @@ Hornet is not intended for cloud collaboration, community sharing, or profession
 
 ## Current limitations
 
-- **Local file operations use the separate Host Core.** Opening, saving, deleting, and importing project files require the companion Host Core. Windows desktop packaging stages it; a clean web-only clone still needs a separately started development Host. See [HOST_CORE.md](HOST_CORE.md); the companion repository's public URL is not yet assigned, so that document uses `PUBLIC_HORNET_HOST_CORE_REPOSITORY_URL` as a placeholder.
+- **Local file operations use the separate Host Core.** Opening, saving, deleting, and importing project files require the companion Host Core. Windows desktop packaging stages it; a clean web-only clone still needs a separately started development Host. See [HOST_CORE.md](HOST_CORE.md) and the [Hornet Host Core repository](https://github.com/jsk2562863/hornet-host-core).
 - **Only the bundled default SoundFont is included.** Hornet bundles the MIT-licensed MuseScore Basic 0.2 SoundFont for the default instrument and metronome. Other local SoundFonts are user-provided and subject to their own licenses. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 - **Windows-first development.** Current development and local file paths are Windows-oriented. Cross-platform packaging and setup are future work.
 - **Chinese-first UI.** The Hornet interface is currently Chinese-first; English UI coverage is incomplete.

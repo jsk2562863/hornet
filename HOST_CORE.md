@@ -1,11 +1,10 @@
 # Host Core integration
 
 Hornet's project-file operations are served by the Local Tool Host Core from a
-separately versioned companion repository. The public URL of that repository is
-not yet assigned; use `PUBLIC_HORNET_HOST_CORE_REPOSITORY_URL` as the placeholder
-until it is published. The Core's initial version is **0.1.0** with **API
-version 1**; see the companion repository's README and `docs/API.md` for its
-contract.
+separately versioned companion repository at
+https://github.com/jsk2562863/hornet-host-core. The Core's initial version is
+**0.1.0** with **API version 1**; see the companion repository's README and
+`docs/API.md` for its contract.
 
 ## Architecture
 
@@ -109,8 +108,8 @@ display/copy-path settings only; the Host is authoritative for actual paths.
 ## Development setup
 
 Build or obtain the companion Host Core artifact first. Clone or obtain the
-companion repository (placeholder: `PUBLIC_HORNET_HOST_CORE_REPOSITORY_URL`),
-then run the following from its root:
+companion repository from https://github.com/jsk2562863/hornet-host-core, then
+run the following from its root:
 
 ```powershell
 .\scripts\build-windows.ps1
