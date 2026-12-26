@@ -38,7 +38,7 @@ Hornet is not intended for cloud collaboration, community sharing, or profession
 
 ## Development
 
-Requirements: Node.js 24.x, pnpm 10, Git.
+Requirements: Node.js 24.x, pnpm 10, Git. See [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) for the complete Windows setup, including the Host Core, Electron shell, tests, and packaging.
 
 From a checkout of this repository:
 
@@ -64,6 +64,7 @@ The full local workflow additionally needs the Host Core. The bundled default So
 ## Repository map
 
 - `app/` — Hornet/Signal React application. Hornet-specific code is primarily under `app/src/features/hornet/`.
+- `DEVELOPMENT_SETUP.md` — complete two-repository Windows development setup.
 - `app/copy-license-notices.mjs` — build-time copy of third-party notices and license texts into browser and Electron renderer outputs.
 - `packages/` — core domain, player, editor facades, and UI.
 - `electron/` — inherited Electron desktop shell.

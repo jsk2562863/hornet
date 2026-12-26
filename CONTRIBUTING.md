@@ -19,6 +19,10 @@ Hornet currently uses:
 
 The current development and local-file workflow is Windows-first. A full local Hornet workflow also needs the separately versioned Host Core companion and SoundFont assets; the Host artifact is not stored in this repository. See [HOST_CORE.md](HOST_CORE.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+For the complete two-repository Windows walkthrough, including Electron,
+Host Core setup, tests, and packaging, see
+[DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md).
+
 ## Setup
 
 From a checkout of this repository:
