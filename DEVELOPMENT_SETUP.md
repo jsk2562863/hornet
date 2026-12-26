@@ -50,12 +50,34 @@ The development workflow does not require Docker or any cloud service.
 ### Windows
 
 - 64-bit Windows (x64) is the documented development and packaging target.
-- The Windows AppX manifest currently targets `Windows.Desktop` with
-  `MinVersion="10.0.14316.0"` and `ProcessorArchitecture="x64"`. The verified
-  development environment was Windows 11 x64.
+- The Windows AppX manifest targets `Windows.Desktop` with
+  `MinVersion="10.0.14316.0"` and `ProcessorArchitecture="x64"`. That value is
+  packaging metadata, not a claim that Hornet has been verified on every Windows
+  version/build at or above it; the verified environment for this guide was
+  Windows 11 x64.
 - Windows on ARM (ARM64) and 32-bit Windows are not documented development
   targets. macOS/Linux desktop setup is also not currently supported by the
   project documentation.
+
+### Requirements by workflow
+
+The basic browser setup is much smaller than the Electron and packaging setups.
+Use the row that matches your task.
+
+| Workflow | What is required |
+| --- | --- |
+| Basic browser UI (`pnpm.cmd --dir app dev`, no local file operations) | Windows x64, Node.js 24.x, pnpm 10.34.5, Git, and a web browser |
+| Browser development with local project files | The basic browser setup plus Python 3.11+ and a Host Core running from source |
+| Electron desktop development (`pnpm.cmd dev:electron`) | The full browser setup, including Host Core for local project files, plus `npm.cmd ci --prefix electron` |
+| Unpackaged Windows app (`pnpm.cmd package:electron`) | Electron dependencies and a built Host Core artifact (see section 8 for the Host Core build requirements) |
+| AppX/make packaging (`pnpm.cmd make:win`) | The packaging setup above plus the AppX manifest helper dependencies, `electron/.env`, and publisher/certificate/signing settings |
+
+`npm.cmd ci --prefix electron` is not needed for basic browser development; it is
+required for Electron development and Windows packaging. AppX publisher
+credentials, certificates, signing configuration, and `WINDOWS_*` AppX identity
+values are not required for ordinary browser development, Electron development,
+Host Core source runs, or Host Core unit tests. They are consumed only by the
+AppX/make packaging path.
 
 ### Required tools
 
@@ -63,7 +85,7 @@ The development workflow does not require Docker or any cloud service.
 | --- | --- | --- |
 | Node.js | 24.x; the repository uses `>=24 <25` and `.nvmrc` contains `24` | Verified with 24.19.0 |
 | pnpm | 10.34.5 | Pinned in `package.json` as `packageManager`; use Corepack |
-| npm | Bundled with Node.js 24 | Used only for the Electron package and its helper scripts |
+| npm | Bundled with Node.js 24 | For Electron development and Windows packaging; not needed for basic browser development |
 | Python | 3.11 or newer for running Host Core from source; **exactly 3.11 x64** for building its Windows executable | Verified with 3.11.9, 64-bit |
 | PowerShell | 5.1 or newer | Used by the Host Core build script; verified with Windows PowerShell 5.1 |
 | Git | Any current Git for Windows | Verified with 2.56.1 |
@@ -137,7 +159,14 @@ npm.cmd ci --prefix electron
 
 This installs the Electron shell's dependencies. It is required for desktop
 development, the Electron Host Core integration tests, and Windows app
-packaging. It is optional if you only want the browser frontend.
+packaging. It is not required for browser development, including browser
+development with a separately started Host Core.
+
+The clean Electron installation was not completed in the environment used to
+prepare this guide and remains an explicit unverified limitation; see
+[Verification notes](#verification-notes). The command uses the checked-in
+`electron/package-lock.json`. Do not replace the lockfile or change dependency
+versions to work around a local download problem.
 
 ### Host Core
 
@@ -188,9 +217,11 @@ The Host prints a line such as `Hornet Host Core 0.1.0 (API 1) listening on
 http://127.0.0.1:8320` and keeps running in the foreground. Stop it with
 `Ctrl+C`. The directories are created automatically.
 
-The example uses the fixed development token `hornet-dev-only-token` so that the
-Vite proxy can use the same value on every restart. Do not use a real production
-secret here. If you omit `--token`, the Host generates a token and prints it to
+The fixed token in this guide, `hornet-dev-only-token`, is exclusively for
+isolated local development on the loopback interface. It must never be used in
+production, reused for any real deployment, committed, or shared as a
+credential. It exists only to keep the Vite proxy's local token stable across
+restarts. If you omit `--token`, the Host generates a token and prints it to
 standard error; that token changes on every launch.
 
 If you need to use the built standalone executable instead, build it first (see
@@ -235,9 +266,11 @@ if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 notepad .env.local
 ```
 
-Do not commit `.env.local`. These settings are server-side Vite settings and must
-not use a `VITE_` prefix; a `VITE_`-prefixed token would be exposed to browser
-code. The Host Core must be running before you use local file operations.
+The token in the example is a local-only development placeholder and must never
+be reused in production. Do not commit `.env.local`. These settings are
+server-side Vite settings and must not use a `VITE_` prefix; a `VITE_`-prefixed
+token would be exposed to browser code. The Host Core must be running before you
+use local file operations.
 
 ### Initial workspace build
 
@@ -382,14 +415,21 @@ version output, and unit tests were verified.
 
 ### Package the Hornet desktop app
 
-First install the Electron dependencies and the AppX manifest helper (the helper
-is needed for the AppX path):
+First install the Electron dependencies:
 
 ```powershell
 Set-Location C:\dev\hornet
 npm.cmd ci --prefix electron
+```
+
+For the AppX/make path only, also install the manifest helper:
+
+```powershell
 npm.cmd ci --prefix electron/scripts/generate-appx-manifest
 ```
+
+The manifest helper is not needed for basic browser development or for
+`pnpm.cmd package:electron`.
 
 Then point packaging at the extracted Host Core artifact. The directory must
 contain `HornetHostCore.exe` and `_internal`:
@@ -591,8 +631,9 @@ The following steps succeeded during the documentation pass:
 The following steps were not completed or verified in this pass:
 
 - a clean `npm.cmd ci --prefix electron` install stalled in the documentation
-  environment; the Electron integration tests were therefore run against an
-  existing Electron dependency installation;
+  environment and its cause was not determined; this remains an explicit
+  unverified limitation, and the Electron integration tests were therefore run
+  against an existing Electron dependency installation;
 - rebuilding the Host Core Windows executable with `build-windows.ps1`;
 - building the packaged Windows app with `pnpm.cmd package:electron`, including
   the Electron Forge packaging step;

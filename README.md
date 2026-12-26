@@ -38,7 +38,7 @@ Hornet is not intended for cloud collaboration, community sharing, or profession
 
 ## Development
 
-Requirements: Node.js 24.x, pnpm 10, Git. See [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) for the complete Windows setup, including the Host Core, Electron shell, tests, and packaging.
+Frontend requirements: Node.js 24.x, pnpm 10, Git. See [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) for the complete Windows setup, including Host Core/Python, the Electron shell, tests, and packaging requirements.
 
 From a checkout of this repository:
 

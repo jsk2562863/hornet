@@ -11,7 +11,7 @@ Before contributing, read:
 
 ## Development environment
 
-Hornet currently uses:
+Hornet frontend development currently uses:
 
 - Node.js 24.x
 - pnpm 10 (via Corepack)
