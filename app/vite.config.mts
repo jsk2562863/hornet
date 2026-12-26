@@ -4,9 +4,24 @@ import { defineConfig, loadEnv } from "vite"
 import checker from "vite-plugin-checker"
 import svgr from "vite-plugin-svgr"
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, path.join(process.cwd(), ".."), "FIREBASE_")
-
+export default defineConfig(({ command, mode }) => {
+  const hostEnvDir = path.resolve(__dirname, "..")
+  const env = loadEnv(mode, hostEnvDir, "")
+  const hostToken = (
+    env["HORNET_HOST_TOKEN"] ||
+    process.env.HORNET_HOST_TOKEN ||
+    ""
+  ).trim()
+  const hostTarget = (
+    env["HORNET_HOST_URL"] ||
+    process.env.HORNET_HOST_URL ||
+    "http://127.0.0.1:8320"
+  ).trim()
+  if (command === "serve" && !hostToken) {
+    console.warn(
+      "[hornet-host] HORNET_HOST_TOKEN is not configured. The /host dev proxy will not inject authentication; a Host Core started with its generated token will reject requests with 401.",
+    )
+  }
   return {
     plugins: [
       checker({
@@ -20,33 +35,11 @@ export default defineConfig(({ mode }) => {
           exportType: "default",
         },
       }),
-      {
-        name: "rewrite-path",
-        configureServer(server) {
-          server.middlewares.use((req, _res, next) => {
-            if (req.url === "/home") {
-              req.url = "/community"
-            }
-            if (req.url === "/profile") {
-              req.url = "/community"
-            }
-            if (req.url?.startsWith("/users/")) {
-              req.url = "/community"
-            }
-            if (req.url?.startsWith("/songs/")) {
-              req.url = "/community"
-            }
-            next()
-          })
-        },
-      },
     ],
     build: {
       rollupOptions: {
         input: {
           main: path.resolve(__dirname, "edit.html"),
-          auth: path.resolve(__dirname, "auth.html"),
-          community: path.resolve(__dirname, "community.html"),
         },
       },
       minify: false,
@@ -72,9 +65,20 @@ export default defineConfig(({ mode }) => {
           rewrite: (p) => p.replace(/^\/ms-medium/, ""),
         },
         "/host": {
-          target: "http://127.0.0.1:8320",
+          target: hostTarget,
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/host/, ""),
+          configure: (proxy) => {
+            proxy.on("proxyReq", (proxyReq) => {
+              // The Vite proxy is the trusted local bridge in development.
+              // Never forward a browser origin to the Host, and add the
+              // per-Host token server-side so it never reaches renderer JS.
+              proxyReq.removeHeader("origin")
+              if (hostToken) {
+                proxyReq.setHeader("authorization", `Bearer ${hostToken}`)
+              }
+            })
+          },
         },
       },
     },
@@ -85,19 +89,11 @@ export default defineConfig(({ mode }) => {
       dedupe: [
         "react",
         "react-dom",
-        "firebase",
-        "firebase/app",
-        "firebase/auth",
-        "firebase/firestore",
-        "firebase/functions",
       ],
     },
-    envDir: "..",
+    envDir: hostEnvDir,
     define: {
-      "process.env": env,
-    },
-    optimizeDeps: {
-      include: ["firebase/app", "firebase/firestore"],
+      "process.env": {},
     },
   }
 })

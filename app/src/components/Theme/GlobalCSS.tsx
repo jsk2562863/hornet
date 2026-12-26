@@ -129,10 +129,6 @@ export const GlobalCSS = () => {
           background-color: ${theme.tertiaryTextColor};
         }
 
-        /* firebase */
-        .firebase-emulator-warning {
-          display: none !important;
-        }
       `}
     />
   )

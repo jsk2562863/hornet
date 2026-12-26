@@ -34,7 +34,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Dependencies
 
-- Package manager is pnpm (workspace defined in `pnpm-workspace.yaml`; `electron/`, `functions/` stay on npm)
+- Package manager is pnpm (workspace defined in `pnpm-workspace.yaml`; `electron/` stays on npm)
 - External library versions are pinned in the `catalog:` section of `pnpm-workspace.yaml`; reference them as `"catalog:"` in `package.json`
 - Internal packages are referenced as `"workspace:*"`
 - pnpm does not hoist, so every package must declare what it imports (including `@types/*`)
@@ -45,7 +45,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture Overview
 
-Signal is a web-based music sequencer built with React and TypeScript, with cross-platform Electron support. The project uses a monorepo structure managed by Turbo.
+Signal is a web-based music sequencer built with React and TypeScript, with cross-platform Electron support. Hornet is a local-first fork of that codebase. The project uses a monorepo structure managed by Turbo.
 
 ### Core Components
 
@@ -79,8 +79,6 @@ Representative core modules:
 **Packages (`/packages`)**
 
 - `@signal-app/player` - Audio playback engine with SoundFont synthesis
-- `@signal-app/api` - Firebase/Cloud integration for song storage
-- `@signal-app/community` - Community features and song sharing
 - `@signal-app/pianoroll-editor` - Editor facade for piano roll note editing
 - `@signal-app/arrange-editor` - Editor facade for multi-track arrange editing
 - `@signal-app/control-editor` - Editor facade for pitchBend/controller automation lanes
@@ -91,7 +89,6 @@ Representative core modules:
 - `@signal-app/observable` - Framework-independent observable primitives
 - `@signal-app/geometry` - Point/size/rect geometry primitives
 - `dialog-hooks` - React hooks for modal dialogs
-- `@signal-app/firebaseui-web-react` - Firebase authentication UI wrapper
 - `@signal-app/ui` - Shared design-system-like UI components
 
 **Electron Application (`/electron`)**
@@ -125,7 +122,7 @@ Note: The static website project has been moved to a separate repository and is 
 - **Graphics:** WebGL for performance-critical rendering
 - **Build/Quality:** Vite, Turbo (monorepo), Biome
 - **Desktop:** Electron with Forge
-- **Cloud:** Firebase (auth, storage), Vercel (hosting)
+- **Cloud:** removed. Hornet has no accounts, cloud storage, publishing, or Signal cloud/community client code.
 
 ### File Organization
 

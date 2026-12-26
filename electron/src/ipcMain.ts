@@ -5,27 +5,23 @@ import {
   type IpcMainInvokeEvent,
   ipcMain,
 } from "electron"
-import log from "electron-log"
 import { readdir, readFile, writeFile } from "fs/promises"
 import { isAbsolute, join } from "path"
 import { getArgument } from "./arguments"
-import { signInWithBrowser } from "./auth"
-import type { FirebaseCredential } from "./FirebaseCredential"
+import type { HostStatus } from "./HostStatus"
 
 interface Callbacks {
   getMainWindow: () => BrowserWindow
   onReady: () => void
-  onAuthStateChanged: (isLoggedIn: boolean) => void
   onMainWindowClose: () => void
-  onAuthCallback: (credential: FirebaseCredential) => void
+  getHostStatus: () => HostStatus
 }
 
 const api = ({
   getMainWindow,
   onReady,
-  onAuthStateChanged,
   onMainWindowClose,
-  onAuthCallback,
+  getHostStatus,
 }: Callbacks) => ({
   ready: () => {
     onReady()
@@ -102,20 +98,10 @@ const api = ({
     app.addRecentDocument(path)
   },
   getArgument: async () => getArgument(),
-  openAuthWindow: async () => {
-    try {
-      const credential = await signInWithBrowser()
-      onAuthCallback(credential)
-    } catch (e) {
-      log.error(e)
-    }
-  },
-  authStateChanged: (_e: IpcMainInvokeEvent, isLoggedIn: boolean) => {
-    onAuthStateChanged(isLoggedIn)
-  },
   closeMainWindow: () => {
     onMainWindowClose()
   },
+  getHostStatus: async () => getHostStatus(),
 })
 
 export type IpcMainAPI = ReturnType<typeof api>

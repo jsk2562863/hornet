@@ -3,13 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <title>Font Atlas Generator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Roboto Mono Light 3.001, SIL OFL 1.1. License: third_party/licenses/roboto-mono-OFL.txt -->
     <style>
+      @font-face {
+        font-family: "Roboto Mono";
+        src: url("./RobotoMono-Light.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 300;
+      }
       body {
         font-family: sans-serif;
         padding: 20px;
@@ -39,7 +40,7 @@
         >Font: <input type="text" id="fontFamily" value="Roboto Mono"
       /></label>
       <label
-        >Font Size (px): <input type="number" id="fontSize" value="32"
+        >Font Size (px): <input type="number" id="fontSize" value="64"
       /></label>
       <label
         >Characters per Row: <input type="number" id="cols" value="16"
@@ -54,7 +55,7 @@
       <button id="saveBtn">Download PNG</button>
     </div>
 
-    <canvas id="preview" width="512" height="256"></canvas>
+    <canvas id="preview" width="3072" height="512"></canvas>
 
     <script>
       const canvas = document.getElementById("preview")
@@ -68,7 +69,7 @@
         const fontFamily = fontFamilyInput.value
         const fontSize = parseInt(fontSizeInput.value, 10)
 
-        await document.fonts.load(`${fontSize}px "${fontFamily}"`)
+        await document.fonts.load(`300 ${fontSize}px "${fontFamily}"`)
 
         const cols = parseInt(colsInput.value, 10)
         // MIDIノート番号0〜127の音名配列を生成

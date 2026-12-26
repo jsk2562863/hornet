@@ -1,7 +1,10 @@
 import dotenv from "dotenv" // Import dotenv to handle environment variables
 import { readFile, writeFile } from "fs/promises" // Use fs/promises for asynchronous file operations
 import { Builder, parseStringPromise } from "xml2js" // ES module format for xml2js
-import packageJson from "../../package.json" assert { type: "json" } // Import version from package.json
+
+const packageJson = JSON.parse(
+  await readFile(new URL("../../package.json", import.meta.url), "utf8"),
+) // Read version from package.json without relying on import assertions
 
 dotenv.config({ path: "../../.env" }) // Load environment variables from .env file
 

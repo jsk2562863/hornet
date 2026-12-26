@@ -2,7 +2,6 @@ import { useProgress } from "dialog-hooks"
 import { type FC, useEffect, useRef, useState } from "react"
 import { useSetSong } from "../../actions"
 import { songFromArrayBuffer } from "../../actions/file"
-import { useLoadSongFromExternalMidiFile } from "../../features/cloud-file/hooks/cloudSong"
 import { useSoundFont } from "../../features/soundfont/hooks/useSoundFont"
 import { isRunningInElectron } from "../../helpers/platform"
 import { useStores } from "../../hooks/useStores"
@@ -12,7 +11,6 @@ import { InitializeErrorDialog } from "./InitializeErrorDialog"
 export const OnInit: FC = () => {
   const rootStore = useStores()
   const setSong = useSetSong()
-  const loadSongFromExternalMidiFile = useLoadSongFromExternalMidiFile()
 
   const [isErrorDialogOpen, setIsErrorDialogOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
@@ -38,24 +36,6 @@ export const OnInit: FC = () => {
       setErrorMessage((e as Error).message)
     } finally {
       closeProgress()
-    }
-  }
-
-  const loadExternalMidiIfNeeded = async () => {
-    const params = new URLSearchParams(window.location.search)
-    const openParam = params.get("open")
-
-    if (openParam) {
-      const closeProgress = showProgress(localized["loading-external-midi"])
-      try {
-        const song = await loadSongFromExternalMidiFile(openParam)
-        setSong(song)
-      } catch (e) {
-        setIsErrorDialogOpen(true)
-        setErrorMessage((e as Error).message)
-      } finally {
-        closeProgress()
-      }
     }
   }
 
@@ -88,7 +68,6 @@ export const OnInit: FC = () => {
     didInit.current = true
     ;(async () => {
       await init()
-      await loadExternalMidiIfNeeded()
       await loadArgumentFileIfNeeded()
     })()
   }, [])

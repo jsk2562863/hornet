@@ -1,6 +1,6 @@
 {
-  "theme_color": "#4c41cc",
-  "background_color": "#272a36",
+  "theme_color": "#EF433A",
+  "background_color": "#242124",
   "display": "standalone",
   "scope": "/edit",
   "start_url": "/edit",
@@ -34,10 +34,10 @@
       "purpose": "maskable"
     }
   ],
-  "id": "signal",
+  "id": "hornet",
   "lang": "en",
   "categories": [
     "music"
   ],
-  "description": "signal is a user-friendly music sequencer application developed using web technology, designed for seamless, cross-platform use."
+  "description": "Hornet is a local-first audio and MIDI workbench for composition and transcription."
 }

@@ -1,6 +1,16 @@
 require("dotenv").config()
 
-const platform = process.argv[process.argv.indexOf("--platform") + 1]
+const fs = require("fs")
+const path = require("path")
+
+const platformArgument = process.argv.find(
+  (argument) => argument === "--platform" || argument.startsWith("--platform="),
+)
+const platform =
+  platformArgument === "--platform"
+    ? process.argv[process.argv.indexOf(platformArgument) + 1]
+    : platformArgument?.split("=")[1]
+const targetPlatform = platform || process.platform
 
 const packagerConfig = {
   appCategoryType: "public.app-category.music",
@@ -21,10 +31,15 @@ const packagerConfig = {
     "^/entitlements.child.plist",
     "^/nodemon.json",
     "^/icons",
+    "^/assets/soundfonts/A320U",
     "^/.env",
     "^/appx_assets",
     "^/appxmanifest.xml",
     "^/appxmanifest-template.xml",
+    "^/host-core",
+    "^/test",
+    "^/dist-host-core-test",
+    "^/tsconfig.host-core-test.json",
   ],
   overwrite: true,
   prune: false,
@@ -44,10 +59,22 @@ const packagerConfig = {
   },
 }
 
+if (targetPlatform === "win32") {
+  const hostCoreDir = path.resolve(__dirname, "host-core")
+  const hostCoreExe = path.join(hostCoreDir, "HornetHostCore.exe")
+  const hostCoreInternal = path.join(hostCoreDir, "_internal")
+  if (!fs.existsSync(hostCoreExe) || !fs.existsSync(hostCoreInternal)) {
+    throw new Error(
+      "Host Core is not staged for Windows packaging. Run `npm run prepare-host-core:win` from electron/ before packaging.",
+    )
+  }
+  packagerConfig.extraResource = [hostCoreDir]
+}
+
 switch (platform) {
   case "darwin":
     packagerConfig.platform = "darwin"
-    packagerConfig.appBundleId = "jp.codingcafe.signal.dev"
+    packagerConfig.appBundleId = "app.hornet.editor.dev"
     packagerConfig.osxSign = {
       platform: "darwin",
       identity: process.env.APPLE_DEVELOPER_CERTIFICATE_NAME,
@@ -66,7 +93,7 @@ switch (platform) {
     break
   case "mas":
     packagerConfig.platform = "mas"
-    packagerConfig.appBundleId = "jp.codingcafe.signal"
+    packagerConfig.appBundleId = "app.hornet.editor"
     packagerConfig.osxSign = {
       platform: "mas",
       identity: process.env.APPLE_DISTRIBUTION_CERTIFICATE_NAME,
@@ -86,15 +113,7 @@ switch (platform) {
 }
 
 module.exports = {
-  packagerConfig: {
-    ...packagerConfig,
-    protocols: [
-      {
-        name: "signal",
-        schemes: [packagerConfig.appBundleId],
-      },
-    ],
-  },
+  packagerConfig,
   makers: [
     {
       name: "@electron-forge/maker-pkg",
@@ -108,8 +127,8 @@ module.exports = {
         publisher: process.env.WINDOWS_PUBLISHER,
         devCert: process.env.WINDOWS_CERTIFICATE_NAME,
         certPass: process.env.WINDOWS_CERTIFICATE_PASSWORD,
-        publisherDisplayName: "codingcafe.jp",
-        packageDescription: "MIDI Editor",
+        publisherDisplayName: process.env.WINDOWS_PUBLISHER_DISPLAY_NAME,
+        packageDescription: "Hornet audio and MIDI workbench",
         manifest: "./appxmanifest.xml",
         assets: "./appx_assets",
         makePri: true, // https://github.com/electron-userland/electron-windows-store/issues/93

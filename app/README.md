@@ -19,7 +19,7 @@ The app workspace contains the React application for composing, editing, arrangi
 
 ## State Management Policy
 
-Signal follows a strict app/core state boundary:
+Hornet follows a strict app/core state boundary:
 
 - The app layer uses Jotai for UI-driven state composition.
 - The core domain engine keeps its internal state implementation private.

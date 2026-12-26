@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest"
 import {
-  indexDhfProjectFilesByName,
   type DhfProjectFileInfo,
+  findDhfProjectFileForSelection,
+  indexDhfProjectFilesByName,
 } from "./dhfProjectSelection"
 
 const file = (
-  overrides: Partial<DhfProjectFileInfo> & Pick<DhfProjectFileInfo, "name" | "project">,
+  overrides: Partial<DhfProjectFileInfo> &
+    Pick<DhfProjectFileInfo, "name" | "project">,
 ): DhfProjectFileInfo => ({
   path: `C:\\Music\\${overrides.name}`,
   mtime: 0,
@@ -57,9 +59,9 @@ describe("indexDhfProjectFilesByName", () => {
       project: "",
       path: "C:\\Music\\Manual Save.dhf",
     })
-    expect(indexDhfProjectFilesByName([rootCopy]).get("Manual Save")?.path).toBe(
-      rootCopy.path,
-    )
+    expect(
+      indexDhfProjectFilesByName([rootCopy]).get("Manual Save")?.path,
+    ).toBe(rootCopy.path)
   })
 
   it("uses the newest entry when two files have the same kind and name", () => {
@@ -78,5 +80,52 @@ describe("indexDhfProjectFilesByName", () => {
     expect(
       indexDhfProjectFilesByName([older, newer]).get("Example Project")?.path,
     ).toBe(newer.path)
+  })
+})
+
+describe("findDhfProjectFileForSelection", () => {
+  const selected = {
+    name: "Example Song.dhf",
+    size: 1234,
+    lastModified: 100_000,
+  }
+  const project = file({
+    name: "Example Song",
+    project: "Example Song",
+    path: "C:\\Music\\Example Song\\Example Song.dhf",
+    mtime: 100,
+    size: 1234,
+  })
+
+  it("matches the project-folder file by name, size, and filesystem mtime", () => {
+    expect(findDhfProjectFileForSelection(selected, [project])).toEqual(project)
+  })
+
+  it("allows small mtime rounding differences from the browser file object", () => {
+    expect(
+      findDhfProjectFileForSelection({ ...selected, lastModified: 102_000 }, [
+        project,
+      ]),
+    ).toEqual(project)
+  })
+
+  it("does not match root-level manual saves", () => {
+    const rootCopy = file({
+      ...project,
+      project: "",
+      path: "C:\\Music\\Example Song.dhf",
+    })
+    expect(findDhfProjectFileForSelection(selected, [rootCopy])).toBeNull()
+  })
+
+  it("rejects a different size or an unrelated timestamp", () => {
+    expect(
+      findDhfProjectFileForSelection({ ...selected, size: 1235 }, [project]),
+    ).toBeNull()
+    expect(
+      findDhfProjectFileForSelection({ ...selected, lastModified: 103_000 }, [
+        project,
+      ]),
+    ).toBeNull()
   })
 })

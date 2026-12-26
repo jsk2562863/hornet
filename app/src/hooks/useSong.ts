@@ -52,12 +52,6 @@ export const useSong = () => {
         useCallback(() => song.fileHandle, [song]),
       )
     },
-    get cloudSongId() {
-      return useSyncExternalStore(
-        song.onCloudSongIdChanged.subscribe,
-        useCallback(() => song.cloudSongId, [song]),
-      )
-    },
     get endOfSong() {
       return useSyncExternalStore(
         song.onEndOfSongChanged.subscribe,

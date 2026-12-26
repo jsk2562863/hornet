@@ -7,23 +7,37 @@ import type {
 import { isRunningInElectron } from "../helpers/platform"
 
 const DEFAULT_SOUND_FONT_ID = -999 // Use negative number to avoid conflict with user saved soundfonts
+const DEFAULT_SOUND_FONT_NAME = "MS Basic.sf3 (MuseScore)"
+const BUNDLED_SOUND_FONT_URL = "/assets/soundfonts/MS-Basic.sf3"
+const BUNDLED_SOUND_FONT_ELECTRON_PATH =
+  "./dist_renderer/assets/soundfonts/MS-Basic.sf3"
 
 // Resolved on first use rather than at module load, so importing core does
-// not touch `navigator`.
-const getDefaultSoundFont = (): SoundFontItem & Metadata & { id: number } =>
-  isRunningInElectron()
-    ? {
-        id: DEFAULT_SOUND_FONT_ID,
-        type: "file",
-        path: "./assets/soundfonts/A320U.sf2",
-        name: "A320U.sf2 (Signal Factory Sound)",
-      }
-    : {
-        id: DEFAULT_SOUND_FONT_ID,
-        type: "remote",
-        name: "MS Basic.sf3 (MuseScore)",
-        url: "/assets/soundfonts/MS-Basic.sf3",
-      }
+// not touch browser globals.
+const getDefaultSoundFont = (): SoundFontItem & Metadata & { id: number } => {
+  // Packaged Electron loads the renderer from file://. The renderer bundle
+  // contains the same public asset that Vite serves in development, so read
+  // that copy through Electron instead of fetching a file URL.
+  if (
+    isRunningInElectron() &&
+    typeof window !== "undefined" &&
+    window.location.protocol === "file:"
+  ) {
+    return {
+      id: DEFAULT_SOUND_FONT_ID,
+      type: "file",
+      path: BUNDLED_SOUND_FONT_ELECTRON_PATH,
+      name: DEFAULT_SOUND_FONT_NAME,
+    }
+  }
+
+  return {
+    id: DEFAULT_SOUND_FONT_ID,
+    type: "remote",
+    name: DEFAULT_SOUND_FONT_NAME,
+    url: BUNDLED_SOUND_FONT_URL,
+  }
+}
 
 export const defaultSoundFontId = DEFAULT_SOUND_FONT_ID
 

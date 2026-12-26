@@ -1,0 +1,18 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "copy-license-notices.mjs",
+        "public/assets/soundfonts/MS Basic_License.md",
+        "../THIRD_PARTY_NOTICES.md",
+        "../ASSET_INVENTORY.md",
+        "../LICENSE",
+        "../third_party/licenses/**",
+        "../scripts/font-atlas/index.html",
+        "../scripts/font-atlas/RobotoMono-Light.ttf"
+      ]
+    }
+  }
+}

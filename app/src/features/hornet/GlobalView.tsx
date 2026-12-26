@@ -79,7 +79,10 @@ import {
   readWorkspaceSession,
   writeWorkspaceSession,
 } from "./workspaceSession"
-import { indexDhfProjectFilesByName } from "./dhfProjectSelection"
+import {
+  findDhfProjectFileForSelection,
+  indexDhfProjectFilesByName,
+} from "./dhfProjectSelection"
 import { type AssetFile, type AssetNode, type AssetFileEntry, addNode, createFile, findNode, flattenFiles, indentAssets, isSupportedAssetName, moveAssetSiblings, nodesFromFileEntries, nodesFromFileList, normalizeAssets, outdentAssets, removeNode, renameNode } from "./assetTree"
 import { exportHornetMusicXml } from "./musicxml"
 
@@ -2747,15 +2750,35 @@ const buildProjectBlob = async (tab: ProjectTab, state: DhfState): Promise<Blob>
 }
 
 /** Host confirms a project save only after its atomic replace completes. */
+const hostErrorFromResponse = async (
+  res: Response,
+): Promise<Error & { retryable?: boolean }> => {
+  let message = `host ${res.status}${res.statusText ? ` ${res.statusText}` : ""}`
+  try {
+    const body = (await res.json()) as {
+      message?: unknown
+      error?: unknown
+    }
+    if (typeof body.message === "string" && body.message.trim()) {
+      message = body.message.trim()
+    } else if (typeof body.error === "string" && body.error.trim()) {
+      message = body.error.trim()
+    }
+  } catch {
+    // The Host normally returns JSON errors; keep the HTTP fallback otherwise.
+  }
+  const err = new Error(message) as Error & { retryable?: boolean }
+  err.retryable = res.status >= 500 || res.status === 408 || res.status === 429
+  return err
+}
+
 const saveProjectBlobToHost = async (projectName: string, blob: Blob): Promise<void> => {
   const res = await fetch(
     `/host/dhf/save?project=${encodeURIComponent(projectName || "未命名工程")}`,
     { method: "POST", body: blob },
   )
   if (!res.ok) {
-    const err = new Error(`host ${res.status}`) as Error & { retryable?: boolean }
-    err.retryable = res.status >= 500 || res.status === 408 || res.status === 429
-    throw err
+    throw await hostErrorFromResponse(res)
   }
 }
 
@@ -3780,17 +3803,6 @@ export const GlobalView: FC = () => {
     }
   }, [])
 
-  const openTool = (name: "small" | "medium" | "demucs" | "pianotrans") => {
-    setOpenMenu(null)
-    const project = tabsRef.current.find((t) => t.id === activeTabRef.current)?.name ?? ""
-    const params = new URLSearchParams({ name })
-    if (project) params.set("project", project)
-    void fetch(`/host/open-tool?${params.toString()}`, { method: "POST" }).catch(() => {
-      setBusy("无法打开工具（host 未运行）")
-      window.setTimeout(() => setBusy(""), 3000)
-    })
-  }
-
   const openInboxFolder = () => {
     setOpenMenu(null)
     void fetch("/host/inbox/open", { method: "POST" }).catch(() => {})
@@ -4131,6 +4143,19 @@ export const GlobalView: FC = () => {
     if (!tab) return
     if (id !== activeTab) flushSaveRef.current()
     activateProjectTab(tab)
+  }
+
+  const focusProjectTab = (name: string): boolean => {
+    const existing = tabsRef.current.find((tab) => tab.name === name)
+    if (!existing) return false
+    if (existing.id !== activeTabRef.current) {
+      switchTab(existing.id)
+    }
+    setOpenMenu(null)
+    setFileSub(null)
+    setBusy(`已打开项目「${name}」`)
+    window.setTimeout(() => setBusy(""), 1600)
+    return true
   }
 
   const makeDhfState = (): DhfState => ({
@@ -4813,14 +4838,25 @@ export const GlobalView: FC = () => {
     }
   }
 
-  const openDhfFile = (file: File) => {
+  const openDhfFile = async (file: File) => {
+    await refreshDhfProjects()
+    const hostProject = findDhfProjectFileForSelection(
+      file,
+      dhfProjectsRef.current,
+    )
+    if (hostProject && focusProjectTab(hostProject.name)) return
+
     // Pass the File straight through. Copying a large .dhf once into an
     // ArrayBuffer and again into a Blob needlessly doubles memory use.
-    void openDhfBlob(file, { avoidExistingProjectNames: true })
+    void openDhfBlob(file, {
+      fromHost: hostProject !== null,
+      avoidExistingProjectNames: hostProject === null,
+    })
   }
 
   const openDhfFromDisk = async (p: DhfProjectInfo) => {
     setOpenMenu(null)
+    if (p.project && focusProjectTab(p.name)) return
     setBusy(`打开 ${p.name}…`)
     try {
       const r = await fetch(`/host/dhf/file?path=${encodeURIComponent(p.path)}`, { cache: "no-store" })
@@ -14412,10 +14448,6 @@ export const GlobalView: FC = () => {
             </MenuLabel>
             {openMenu === "tools" && (
               <Dropdown style={{ minWidth: 240 }}>
-                <MenuItem onClick={() => openTool("small")}>MuScriptor · small（打开 bat）</MenuItem>
-                <MenuItem onClick={() => openTool("medium")}>MuScriptor · medium（打开 bat）</MenuItem>
-                <MenuItem onClick={() => openTool("demucs")}>Demucs（打开 bat）</MenuItem>
-                <MenuItem onClick={() => openTool("pianotrans")}>PianoTrans（打开 bat）</MenuItem>
                 <MenuItem onClick={openInboxFolder}>素材收件箱：{inboxDir}</MenuItem>
               </Dropdown>
             )}
@@ -14498,7 +14530,7 @@ export const GlobalView: FC = () => {
             onChange={(e) => {
               const f = e.target.files?.[0]
               e.target.value = ""
-              if (f) openDhfFile(f)
+              if (f) void openDhfFile(f)
               setOpenMenu(null)
             }}
           />

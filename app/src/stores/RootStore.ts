@@ -4,11 +4,11 @@ import {
   MIDIInput,
   SongStore,
 } from "@signal-app/core"
-import { Player, SoundFont, SoundFontSynth } from "@signal-app/player"
-import { isRunningInElectron } from "../helpers/platform"
+import { Player, SoundFontSynth } from "@signal-app/player"
 import { EventSource } from "../player/EventSource"
 import { AutoSaveService } from "../services/AutoSaveService"
 import { GroupOutput } from "../services/GroupOutput"
+import { loadDefaultSoundFont } from "../services/loadSoundFont"
 import { MIDIMonitor } from "../services/MIDIMonitor"
 import { MIDIRecorder } from "../services/MIDIRecorder"
 import { registerReactions } from "./reactions"
@@ -60,25 +60,13 @@ export default class RootStore {
 
   async init() {
     await this.synth.setup()
-    this.setupMetronomeSynth()
+    void this.setupMetronomeSynth().catch((err: unknown) => {
+      console.error("Failed to load metronome SoundFont:", err)
+    })
     this.bluetoothMIDIDeviceStore.autoConnect()
   }
 
   private async setupMetronomeSynth() {
-    const data = await loadMetronomeSoundFontData()
-    await this.metronomeSynth.loadSoundFont(await SoundFont.load(data))
+    await this.metronomeSynth.loadSoundFont(await loadDefaultSoundFont())
   }
-}
-
-async function loadMetronomeSoundFontData() {
-  if (isRunningInElectron()) {
-    return await window.electronAPI.readFile(
-      "./assets/soundfonts/A320U_drums.sf2",
-    )
-  }
-  const soundFontURL =
-    "https://cdn.jsdelivr.net/gh/ryohey/signal@6959f35/public/A320U_drums.sf2"
-  const response = await fetch(soundFontURL)
-  const data = await response.arrayBuffer()
-  return data
 }

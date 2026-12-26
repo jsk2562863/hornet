@@ -1,9 +1,18 @@
-import { app, BrowserWindow, Menu, shell } from "electron"
+import { app, BrowserWindow, Menu, protocol, shell } from "electron"
 import log from "electron-log"
 import windowStateKeeper from "electron-window-state"
+import { existsSync } from "fs"
 import path from "path"
+import {
+  APP_ENTRY_URL,
+  APP_PROTOCOL,
+  createAppProtocolHandler,
+} from "./appProtocol"
 import { getArgument } from "./arguments"
 import { defaultMenuTemplate } from "./defaultMenu"
+import type { HostStatus } from "./HostStatus"
+import { createHostBridge } from "./hostBridge"
+import { HostCoreManager, type HostDirectories } from "./hostCore"
 import { Ipc } from "./ipc"
 import { registerIpcMain } from "./ipcMain"
 import { menuTemplate } from "./menu"
@@ -38,16 +47,104 @@ let openFilePath: string | null = null
 
 const ipc = new Ipc()
 
-function updateMainMenu(isLoggedIn: boolean) {
+const manageHostCore = app.isPackaged && process.platform === "win32"
+let hostManager: HostCoreManager | null = null
+let hostStatus: HostStatus = manageHostCore
+  ? { state: "starting", message: "Host Core 正在启动…" }
+  : {
+      state: "external",
+      message: "开发模式：Host Core 由外部进程启动",
+    }
+let useCustomProtocol = false
+let quitInProgress = false
+
+const updateHostStatus = (status: HostStatus): void => {
+  hostStatus = status
+  log.info(
+    "electron:host-status",
+    status.state,
+    status.message,
+    status.hostVersion ?? "",
+    status.detail ?? "",
+  )
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    ipc.send("onHostStatus", status)
+  }
+}
+
+const hostDirectories = (): HostDirectories => ({
+  projectsDir:
+    process.env.HORNET_HOST_PROJECTS_DIR ||
+    path.join(app.getPath("documents"), "Hornet Projects"),
+  inboxDir:
+    process.env.HORNET_HOST_INBOX_DIR ||
+    path.join(app.getPath("userData"), "host", "inbox"),
+  materialsDir:
+    process.env.HORNET_HOST_MATERIALS_DIR ||
+    path.join(app.getPath("userData"), "host", "out"),
+  logDir:
+    process.env.HORNET_HOST_LOG_DIR ||
+    path.join(app.getPath("userData"), "host", "logs"),
+})
+
+const startHostCore = async (): Promise<void> => {
+  if (!manageHostCore || hostManager) {
+    return
+  }
+
+  const hostCoreDir = path.join(process.resourcesPath, "host-core")
+  const executablePath = path.join(hostCoreDir, "HornetHostCore.exe")
+  if (
+    !existsSync(executablePath) ||
+    !existsSync(path.join(hostCoreDir, "_internal"))
+  ) {
+    updateHostStatus({
+      state: "failed",
+      message: "Host Core 文件缺失",
+      detail: `未找到打包的 Host Core：${hostCoreDir}`,
+    })
+    return
+  }
+
+  hostManager = new HostCoreManager({
+    executablePath,
+    ...hostDirectories(),
+    onStatus: updateHostStatus,
+  })
+  try {
+    await hostManager.start()
+  } catch (error) {
+    log.error("electron:host-start", error)
+    await hostManager.stop().catch(() => {})
+    updateHostStatus({
+      state: "failed",
+      message: "Host Core 启动失败",
+      detail: error instanceof Error ? error.message : String(error),
+    })
+  }
+}
+
+if (manageHostCore) {
+  protocol.registerSchemesAsPrivileged([
+    {
+      scheme: APP_PROTOCOL,
+      privileges: {
+        standard: true,
+        secure: true,
+        supportFetchAPI: true,
+        stream: true,
+      },
+    },
+  ])
+}
+
+function updateMainMenu() {
   mainMenu = Menu.buildFromTemplate(
     menuTemplate({
-      isLoggedIn,
       onClickNew: () => ipc.send("onNewFile"),
       onClickOpen: async () => ipc.send("onClickOpenFile"),
       onClickSave: () => ipc.send("onSaveFile"),
       onClickSaveAs: () => ipc.send("onSaveFileAs"),
-      onClickRename: () => ipc.send("onRename"),
-      onClickImport: () => ipc.send("onImport"),
       onClickExportWav: () => ipc.send("onExportWav"),
       onClickExportMp3: () => ipc.send("onExportMp3"),
       onClickUndo: () => ipc.send("onUndo"),
@@ -67,7 +164,6 @@ function updateMainMenu(isLoggedIn: boolean) {
       onClickVelocity: () => ipc.send("onVelocity"),
       onClickSetting: () => ipc.send("onOpenSetting"),
       onClickHelp: () => ipc.send("onOpenHelp"),
-      onClickSupport: () => openSupportPage(),
     }),
   )
   Menu.setApplicationMenu(mainMenu)
@@ -83,17 +179,10 @@ registerIpcMain({
       openFilePath = null
     }
   },
-  onAuthStateChanged(isLoggedIn) {
-    updateMainMenu(isLoggedIn)
-  },
   onMainWindowClose() {
     mainWindow.destroy()
   },
-  onAuthCallback(credential) {
-    log.info("electron:event:open-url", "ID Token is received")
-    mainWindow.focus()
-    ipc.send("onBrowserSignInCompleted", { credential })
-  },
+  getHostStatus: () => hostStatus,
 })
 
 const createWindow = (): void => {
@@ -108,7 +197,7 @@ const createWindow = (): void => {
     y: mainWindowState.y,
     width: mainWindowState.width,
     height: mainWindowState.height,
-    title: `signal v${app.getVersion()}`,
+    title: `Hornet v${app.getVersion()}`,
     titleBarStyle: isMas ? "hidden" : "default",
     trafficLightPosition: { x: 10, y: 17 },
     webPreferences: {
@@ -125,6 +214,8 @@ const createWindow = (): void => {
   if (!app.isPackaged) {
     mainWindow.loadURL("http://localhost:3000/edit")
     mainWindow.webContents.openDevTools()
+  } else if (useCustomProtocol) {
+    mainWindow.loadURL(APP_ENTRY_URL)
   } else {
     mainWindow.loadFile(
       path.join(__dirname, "..", "dist_renderer", "edit.html"),
@@ -133,7 +224,7 @@ const createWindow = (): void => {
 
   ipc.mainWindow = mainWindow
 
-  updateMainMenu(false)
+  updateMainMenu()
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith("http")) {
@@ -156,9 +247,60 @@ const createWindow = (): void => {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
-app.on("ready", () => {
+app.on("ready", async () => {
   log.info("electron:event:ready")
+  if (manageHostCore) {
+    await startHostCore()
+    try {
+      protocol.handle(
+        APP_PROTOCOL,
+        createAppProtocolHandler({
+          rendererRoot: path.join(__dirname, "..", "dist_renderer"),
+          hostBridge: createHostBridge({
+            getBridgeConnection: () =>
+              hostManager?.getBridgeConnection() ?? null,
+            getStatus: () => hostStatus,
+          }),
+        }),
+      )
+      useCustomProtocol = true
+    } catch (error) {
+      log.error("electron:host-protocol", error)
+      updateHostStatus({
+        state: "failed",
+        message: "Host Core 本地桥接不可用",
+        detail: error instanceof Error ? error.message : String(error),
+      })
+    }
+  }
   createWindow()
+})
+
+app.on("before-quit", (event) => {
+  if (!hostManager) {
+    return
+  }
+  if (hostStatus.state === "stopped") {
+    return
+  }
+  event.preventDefault()
+  if (quitInProgress) {
+    return
+  }
+  quitInProgress = true
+  log.info("electron:event:before-quit", "Stopping Host Core")
+  void hostManager
+    .stop()
+    .catch((error) => {
+      log.error("electron:host-stop", error)
+    })
+    .finally(() => {
+      app.quit()
+    })
+})
+
+process.once("exit", () => {
+  hostManager?.killNow()
 })
 
 // Quit when all windows are closed, except on macOS. There, it's common
@@ -217,9 +359,5 @@ app.on("browser-window-focus", (_event, window) => {
   const defaultMenu = Menu.buildFromTemplate(defaultMenuTemplate)
   Menu.setApplicationMenu(window === mainWindow ? mainMenu : defaultMenu)
 })
-
-function openSupportPage() {
-  shell.openExternal("https://signalmidi.app/support")
-}
 
 log.info("electron:event:app-ready")

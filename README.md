@@ -1,100 +1,85 @@
-![logo-github](https://github.com/ryohey/signal/assets/5355966/46834ee4-30d8-4b66-a47c-6e081cc2c09f)
+# Hornet
 
-[![Join the chat at https://discord.gg/XQxzNdDJse](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Finvites%2FXQxzNdDJse%3Fwith_counts%3Dtrue&query=%24.approximate_presence_count&suffix=%20online&style=flat&logo=discord&logoColor=white&label=discord&labelColor=%235865F2&color=%23424549)](https://discord.gg/XQxzNdDJse)
-![Node.js CI](https://github.com/ryohey/signal/workflows/Node.js%20CI/badge.svg)
+Hornet is a local-first audio and MIDI workbench for assembling, aligning, and editing music material on a single timeline. It is built on [Signal](https://github.com/ryohey/signal) and adds a project-oriented workflow around local files, audio clips, MIDI clips, and score export.
 
-[signal](https://signalmidi.app) is a user-friendly music sequencer application developed using web technologies, designed for seamless, cross-platform use, released under the MIT license.
+> **Status: early development (pre-release).** Hornet is not yet a finished or self-contained application. The local Host Core is a separately versioned companion component; Windows desktop packaging stages it explicitly, while the web/development workflow still needs a separately started Host. The UI is currently Chinese-first, and the data format and UI may still change.
+>
+> Hornet starts directly into a local workspace. User accounts, cloud project storage, online publishing, Signal community pages, and remote MIDI loading through cloud functions have been removed.
 
-<img width="1024" alt="image" src="https://github.com/user-attachments/assets/0c64ff3d-b095-4359-ab77-9355e04a8bee" />
+Hornet is an independent fork. It is not affiliated with or endorsed by the Signal maintainers.
 
-## Architecture
+## What Hornet adds
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for repository architecture and design policies.
+- **Local-first projects.** Projects are saved as `.dhf` files with their audio and MIDI assets in local project folders. Auto-save and recent-project handling are built around that local workflow.
+- **Audio and MIDI together.** Audio zones and MIDI clips share one timeline for playback, looping, alignment, trimming, moving, and mixing.
+- **Editing workflow.** The piano-roll/subdivision view provides an independent project timing grid, per-measure snap settings, keyboard editing tools, velocity lanes, and a sustain-pedal lane.
+- **MusicXML export.** A first implementation exports the current project to MusicXML from the in-memory project state.
+- **Desktop-ready foundation.** The repository retains Signal's web app and Electron shell, including its MIDI, player, and editor packages.
 
-## Launch
+Hornet is meant to be a focused workbench, not a replacement for a full DAW.
 
-https://signalmidi.app/edit
+## Who it is for
 
-## Goals
+- composers, arrangers, and transcription users who collect audio/MIDI output from local tools and want to assemble it in one place;
+- people who prefer local project files and a lightweight editing workflow to a cloud-first sequencer;
+- developers and researchers interested in a local-first music tool built on Signal's editing architecture.
 
-- **Cross-Platform Compatibility:** Ensure accessibility across various devices and operating systems.
-- **Simple User Interface:** Focus on an intuitive, non-complicated user interface for ease of use.
-- **MIDI Compatibility:** Support for MIDI format to facilitate a wide range of music production needs.
+Hornet is not intended for cloud collaboration, community sharing, or professional mixing/mastering workflows.
 
-## Concepts
+## Current limitations
 
-signal is conceptualized not as a replacement for a Digital Audio Workstation (DAW), but as a complementary tool. It excels during the initial stages of music composition and sketching, allowing artists to quickly and efficiently lay down their musical ideas. To keep the focus on composition without distractions, signal comes with intentional limitations:
+- **Local file operations use the separate Host Core.** Opening, saving, deleting, and importing project files require the companion Host Core. Windows desktop packaging stages it; a clean web-only clone still needs a separately started development Host. See [HOST_CORE.md](HOST_CORE.md); the companion repository's public URL is not yet assigned, so that document uses `PUBLIC_HORNET_HOST_CORE_REPOSITORY_URL` as a placeholder.
+- **Only the bundled default SoundFont is included.** Hornet bundles the MIT-licensed MuseScore Basic 0.2 SoundFont for the default instrument and metronome. Other local SoundFonts are user-provided and subject to their own licenses. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+- **Windows-first development.** Current development and local file paths are Windows-oriented. Cross-platform packaging and setup are future work.
+- **Chinese-first UI.** The Hornet interface is currently Chinese-first; English UI coverage is incomplete.
+- **Local-only scope.** Hornet opens directly into the local workspace and does not require an account, connect to Signal authentication, or provide cloud project storage, online publishing, or community pages.
+- **Remaining external runtime reference.** Google Fonts is still referenced by the app HTML. It is not used for accounts or project storage; see [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for details.
+- **Unstable format.** The `.dhf` format and internal data structures are under active development and are not yet a stable public specification.
 
-- **Basic Sound Quality:** Prioritizes simplicity over high-quality sound production.
-- **No Effects (Fx):** Excludes sound effects to streamline the music creation process.
-- **Lightweight Design:** Optimized for minimal resource usage, ensuring a fast and responsive user experience.
+## Development
 
-By setting these constraints, signal aims to offer a streamlined and distraction-free environment, ideal for artists focusing on the core aspects of musical composition and idea development.
+Requirements: Node.js 24.x, pnpm 10, Git.
 
-## Setup Instructions
+From a checkout of this repository:
 
-### Cloning the Repository
+```sh
+corepack enable
+pnpm install
+pnpm build
+pnpm --dir app dev
+```
 
-1. Open your terminal.
-2. Clone the repository by running:
-   ```sh
-   git clone https://github.com/ryohey/signal.git
-   ```
-3. Navigate into the project directory:
-   ```sh
-   cd signal
-   ```
+Open `http://localhost:3000/edit` for the web app. A clean build is required once before the dev server in the current setup.
 
-### Installing Dependencies
+Checks currently used by the Hornet app:
 
-1. In the project root directory, run the following command to install the required dependencies:
-   ```sh
-   corepack enable
-   pnpm install
-   ```
+```sh
+pnpm --dir app typecheck
+pnpm --dir app test
+pnpm --dir app build
+```
 
-### Running the Application
+The full local workflow additionally needs the Host Core. The bundled default SoundFont is included; user-selected SoundFonts can be added in the app. See [HOST_CORE.md](HOST_CORE.md) for development Host configuration and Windows packaging, [CONTRIBUTING.md](CONTRIBUTING.md) for contributor setup, and [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for current gaps.
 
-> [!NOTE]
-> The first time you run it, you will get a build error, so please run `pnpm build` once before running `pnpm dev`.
+## Repository map
 
-1. To start the application, run:
-   ```sh
-   pnpm dev
-   ```
-2. The application should now be running on [http://localhost:3000](http://localhost:3000).
+- `app/` — Hornet/Signal React application. Hornet-specific code is primarily under `app/src/features/hornet/`.
+- `app/copy-license-notices.mjs` — build-time copy of third-party notices and license texts into browser and Electron renderer outputs.
+- `packages/` — core domain, player, editor facades, and UI.
+- `electron/` — inherited Electron desktop shell.
+- `HOST_CORE.md` — Electron Host Core lifecycle, authentication, bridge, development, and packaging setup.
+- `ASSET_INVENTORY.md` — artwork, soundfont, branding, font, and third-party asset provenance/licensing evidence and open decisions.
+- `THIRD_PARTY_NOTICES.md` — third-party software/font notices and unresolved asset provenance.
+- `third_party/licenses/` — full license texts referenced by the third-party notices.
+- `ARCHITECTURE.md` — current architecture and boundaries.
+- `ROADMAP.md` — planned work and priorities.
+- `KNOWN_ISSUES.md` — current limitations and release risks.
+- `CONTRIBUTING.md` — development and contribution guidelines.
 
-### Running via Docker
+## License and third-party assets
 
-> [!NOTE]
-> with docker, `pnpm install` and `pnpm build` will not be necessary, and you will only need to install **docker**, then **clone the repository**, then run the command specified below.
+See [LICENSE](LICENSE). Hornet-specific code and contributions are intended to be distributed under the MIT License. Hornet is based on Signal and retains Signal's copyright and license notice. The separate Hornet Host Core is intended to use the MIT License as well; its license and provenance record are kept in the companion repository. The MIT license does not relicense third-party assets or dependencies. The bundled MuseScore Basic 0.2 SoundFont is MIT-licensed; its license and acknowledgements are at [MS Basic_License.md](<app/public/assets/soundfonts/MS Basic_License.md>). Other SoundFonts remain subject to their own terms. Third-party software and font notices are collected in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), with full license texts under [`third_party/licenses/`](third_party/licenses/). Production browser and Electron renderer builds copy these notices, the asset inventory, and the license texts into `licenses/`, with a generated `licenses/index.html` landing page. The main application icon and platform branding use the Hornet icon set. Its tracked source, dimensions, colors, Needolin visual reference, and local generation-model evidence are recorded in [ASSET_INVENTORY.md](ASSET_INVENTORY.md). The generation model was identified from local records, but its license terms and the authority to relicense the derived icon under MIT remain unresolved. A visual review found no recognizable protected character or distinctive Needolin artwork, and no affiliation or permission from the Hollow Knight rights holders is claimed. The five former Signal UI SVGs and pencil cursor were replaced with independent drawings, and the note-label font atlas was regenerated from local Roboto Mono Light under SIL OFL 1.1; no Signal-inherited visual asset remains. This is not a completed comprehensive legal audit; see [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for details.
 
-1. to run via docker, run:
-   ```sh
-   docker compose up
-   # or
-   docker compose up -d
-   ```
-2. The application should now be accessible on [http://localhost:3000](http://localhost:3000).
+## Contributing
 
-## Contribution
-
-As the creator of signal, I, [@ryohey](https://github.com/ryohey), welcome any form of contribution to this music sequencer application. Your support, whether it's through code improvements, bug fixes, or feedback, is invaluable in enhancing and evolving signal.
-
-### Reporting Bugs
-
-- Encountered a bug? Please use [GitHub Issues](https://github.com/ryohey/signal/issues) to report it. Your reports are crucial in identifying and resolving problems, ensuring a smoother experience for everyone.
-
-### Join Our Discord Community
-
-- I've set up a [Discord community](https://discord.gg/XQxzNdDJse) for signal users. It's a space for mutual support, sharing tips, and discussing music production. Your participation would be a wonderful addition to our growing community.
-
-### Support Through GitHub Sponsors
-
-- signal is a personal project that I've been passionately developing. If you like what you see and wish to support my efforts, you can do so through [GitHub Sponsors](https://github.com/sponsors/ryohey). Even the smallest contribution can make a significant difference and is deeply appreciated.
-
-Your engagement, big or small, contributes greatly to the development of signal. Thank you for being a part of this journey, and I'm eager to see the impact of your contributions on this application.
-
-## License
-
-MIT. See [LICENSE](/LICENSE)
+Contributions and bug reports are welcome. Hornet is in early development; please read [CONTRIBUTING.md](CONTRIBUTING.md) first and avoid posting personal project data, `.dhf` files, or audio recordings in issues and pull requests.

@@ -12,7 +12,6 @@ import { MIDIDeviceProvider } from "../../features/midi-device/hooks/useMIDIDevi
 import { PianoRollProvider } from "../../features/piano-roll/context/PianoRollProvider"
 import { TempoEditorProvider } from "../../features/tempo-editor/context/TempoEditorProvider"
 import { isRunningInElectron } from "../../helpers/platform"
-import { AuthProvider } from "../../hooks/useAuth"
 import { StoreContext } from "../../hooks/useStores"
 import { TrackMuteProvider } from "../../hooks/useTrackMute"
 import RootStore from "../../stores/RootStore"
@@ -21,6 +20,7 @@ import { RootView } from "../RootView/RootView"
 import { GlobalCSS } from "../Theme/GlobalCSS"
 import { Toast } from "../ui/Toast"
 import { ElectronCallbackHandler } from "./ElectronCallbackHandler"
+import { HostStatusBanner } from "./HostStatusBanner"
 import { LocalizationProvider } from "./LocalizationProvider"
 
 const rootStore = new RootStore()
@@ -36,23 +36,22 @@ export function App() {
                 <DialogProvider component={ActionDialog}>
                   <ProgressProvider component={ProgressDialog}>
                     <LocalizationProvider>
-                      <AuthProvider>
-                        <MIDIDeviceProvider>
-                          <TrackMuteProvider>
-                            <PianoRollProvider>
-                              <ArrangeViewProvider>
-                                <TempoEditorProvider>
-                                  <GlobalCSS />
-                                  {isRunningInElectron() && (
-                                    <ElectronCallbackHandler />
-                                  )}
-                                  <RootView />
-                                </TempoEditorProvider>
-                              </ArrangeViewProvider>
-                            </PianoRollProvider>
-                          </TrackMuteProvider>
-                        </MIDIDeviceProvider>
-                      </AuthProvider>
+                      <MIDIDeviceProvider>
+                        <TrackMuteProvider>
+                          <PianoRollProvider>
+                            <ArrangeViewProvider>
+                              <TempoEditorProvider>
+                                <GlobalCSS />
+                                <HostStatusBanner />
+                                {isRunningInElectron() && (
+                                  <ElectronCallbackHandler />
+                                )}
+                                <RootView />
+                              </TempoEditorProvider>
+                            </ArrangeViewProvider>
+                          </PianoRollProvider>
+                        </TrackMuteProvider>
+                      </MIDIDeviceProvider>
                     </LocalizationProvider>
                   </ProgressProvider>
                 </DialogProvider>

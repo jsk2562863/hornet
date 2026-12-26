@@ -1,6 +1,5 @@
 import styled from "@emotion/styled"
 import { Tooltip } from "@signal-app/ui"
-import Forum from "mdi-react/ForumIcon"
 import Help from "mdi-react/HelpCircleIcon"
 import Settings from "mdi-react/SettingsIcon"
 import React, {
@@ -19,7 +18,6 @@ import { envString } from "../../localize/envString"
 import { Localized } from "../../localize/useLocalization"
 import { EditMenuButton } from "./EditMenuButton"
 import { FileMenuButton } from "./FileMenuButton"
-import { UserButton } from "./UserButton"
 
 const Container = styled.div`
   display: flex;
@@ -224,22 +222,9 @@ const _Navigation: FC = () => {
             </TabTitle>
           </Tab>
 
-          <Tab>
-            <Forum style={IconStyle} />
-            <TabTitle>
-              <a
-                href="https://discord.gg/XQxzNdDJse"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Discord
-              </a>
-            </TabTitle>
-          </Tab>
         </>
       )}
 
-      <UserButton />
     </Container>
   )
 }

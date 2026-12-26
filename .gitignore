@@ -68,7 +68,6 @@ playwright-report/
 dist_renderer/
 electron/dist_renderer/
 electron/out/
-functions/lib/
 
 # Local environment and credential files
 .env
@@ -102,10 +101,11 @@ serviceAccount*.json
 *.zip
 *.mid
 *.midi
-# SoundFont assets stay local for now; redistribution licenses are pending.
+# A320U SoundFonts stay local. The verified MuseScore Basic asset is bundled.
 *.sf2
 *.sf3
 *.sfogg
+!app/public/assets/soundfonts/MS-Basic.sf3
 *.dls
 *.sfz
 !packages/core/testdata/format0.mid

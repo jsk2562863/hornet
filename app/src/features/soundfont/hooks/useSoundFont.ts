@@ -4,7 +4,6 @@ import {
   type SoundFontFile,
   type SoundFontItem,
 } from "@signal-app/core"
-import { SoundFont } from "@signal-app/player"
 import { atom, useAtomValue } from "jotai"
 import { atomWithStorage, useAtomCallback } from "jotai/utils"
 import { focusAtom } from "jotai-optics"
@@ -12,6 +11,7 @@ import { useCallback } from "react"
 import { basename } from "../../../helpers/path"
 import { isRunningInElectron } from "../../../helpers/platform"
 import { useStores } from "../../../hooks/useStores"
+import { loadSoundFontItem } from "../../../services/loadSoundFont"
 import { soundFontRepository } from "../../../services/repositories"
 
 export function useSoundFont() {
@@ -26,7 +26,7 @@ export function useSoundFont() {
           if (soundFontItem === null) {
             throw new Error("SoundFont not found")
           }
-          const soundFont = await loadSoundFont(soundFontItem)
+          const soundFont = await loadSoundFontItem(soundFontItem)
           await synth.loadSoundFont(soundFont)
           set(selectedSoundFontIdAtom, id)
         } catch (e) {
@@ -129,19 +129,6 @@ export function useSoundFont() {
         [_scanSoundFonts],
       ),
     ),
-  }
-}
-
-async function loadSoundFont(soundfont: SoundFontItem) {
-  switch (soundfont.type) {
-    case "local":
-      return SoundFont.load(soundfont.data)
-    case "remote":
-      return await SoundFont.loadFromURL(soundfont.url)
-    case "file": {
-      const data = await window.electronAPI.readFile(soundfont.path)
-      return await SoundFont.load(data)
-    }
   }
 }
 

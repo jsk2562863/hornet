@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Editor facade for the arrange view's cross-track note selection editing",
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "test": "vitest run",
     "lint": "biome lint .",

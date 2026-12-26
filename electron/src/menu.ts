@@ -3,13 +3,10 @@ import { app, type MenuItemConstructorOptions } from "electron"
 const isMac = process.platform === "darwin"
 
 export interface MenuTemplateProps {
-  isLoggedIn: boolean
   onClickNew: () => void
   onClickOpen: () => void
   onClickSave: () => void
   onClickSaveAs: () => void
-  onClickRename: () => void
-  onClickImport: () => void
   onClickExportWav: () => void
   onClickExportMp3: () => void
   onClickUndo: () => void
@@ -29,17 +26,13 @@ export interface MenuTemplateProps {
   onClickVelocity: () => void
   onClickSetting: () => void
   onClickHelp: () => void
-  onClickSupport: () => void
 }
 
 export const menuTemplate = ({
-  isLoggedIn,
   onClickNew,
   onClickOpen,
   onClickSave,
   onClickSaveAs,
-  onClickRename,
-  onClickImport,
   onClickExportWav,
   onClickExportMp3,
   onClickUndo,
@@ -59,7 +52,6 @@ export const menuTemplate = ({
   onClickVelocity,
   onClickSetting,
   onClickHelp,
-  onClickSupport,
 }: MenuTemplateProps): MenuItemConstructorOptions[] => [
   // { role: 'appMenu' }
   ...((isMac
@@ -94,9 +86,7 @@ export const menuTemplate = ({
         accelerator: "CmdOrCtrl+Shift+S",
         click: onClickSaveAs,
       },
-      ...(isLoggedIn ? [{ label: "Rename", click: onClickRename }] : []),
       { type: "separator" },
-      ...(isLoggedIn ? [{ label: "Import", click: onClickImport }] : []),
       {
         label: "Export",
         submenu: [
@@ -184,9 +174,6 @@ export const menuTemplate = ({
   },
   {
     role: "help",
-    submenu: [
-      { label: "Help", click: onClickHelp },
-      { label: "Support", click: onClickSupport },
-    ],
+    submenu: [{ label: "Help", click: onClickHelp }],
   },
 ]

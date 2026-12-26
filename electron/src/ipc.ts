@@ -1,13 +1,11 @@
 import type { BrowserWindow } from "electron"
-import type { FirebaseCredential } from "./FirebaseCredential"
+import type { HostStatus } from "./HostStatus"
 
 export type IpcEvent =
   | { name: "onNewFile" }
   | { name: "onClickOpenFile" }
   | { name: "onSaveFile" }
   | { name: "onSaveFileAs" }
-  | { name: "onRename" }
-  | { name: "onImport" }
   | { name: "onExportWav" }
   | { name: "onExportMp3" }
   | { name: "onUndo" }
@@ -28,10 +26,7 @@ export type IpcEvent =
   | { name: "onOpenSetting" }
   | { name: "onOpenHelp" }
   | { name: "onOpenFile"; params: { filePath: string } }
-  | {
-      name: "onBrowserSignInCompleted"
-      params: { credential: FirebaseCredential }
-    }
+  | { name: "onHostStatus"; params: HostStatus }
 
 export type ParamsForEvent<T extends IpcEvent["name"]> =
   Extract<IpcEvent, { name: T }> extends { params: infer P } ? P : undefined

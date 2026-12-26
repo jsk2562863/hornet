@@ -11,7 +11,7 @@ beforeAll(() => {
   // Mock location
   Object.defineProperty(globalThis, "location", {
     value: {
-      href: "https://signalmidi.app/",
+      href: "http://localhost:3000/",
     },
     writable: true,
   })
