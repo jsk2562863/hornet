@@ -333,7 +333,7 @@ pnpm.cmd --dir app build
 the current checks listed in the main repository README. `pnpm.cmd --dir app
 build` performs a production build of the browser app.
 
-The repository CI workflow also contains the commands:
+The repository CI workflow contains the commands:
 
 ```powershell
 pnpm.cmd install --frozen-lockfile
@@ -342,10 +342,12 @@ pnpm.cmd build:app
 pnpm.cmd test
 ```
 
-At the time this guide was verified, the workspace and app lint commands
-reported pre-existing Biome diagnostics (including tracked JavaScript files
-under `packages/`). That is a known repository condition, not an installation
-problem. The README's app-specific checks above are the reliable local baseline.
+The CI workflow currently runs the lint step as non-blocking while the workspace
+and app lint backlog is addressed; the build and test steps remain blocking.
+Lint currently reports pre-existing Biome diagnostics (including tracked
+JavaScript files under `packages/`). That is a known repository condition, not
+an installation problem. The README's app-specific checks above are the reliable
+local baseline.
 
 ### Hornet Host Core
 
