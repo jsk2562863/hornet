@@ -1,8 +1,9 @@
 # Windows Installer (Preview)
 
 This repository can now build an unsigned Squirrel.Windows installer for
-Windows x64. The first preview version is `0.4.0-preview.1`; it has not been
-clean-machine verified or published yet.
+Windows x64. The first preview version is `0.4.0-preview.1`. The installer has
+been verified in an independent Windows 11 x64 virtual machine; it is still an
+unsigned preview and is not a stable release.
 
 NuGet/Squirrel normalizes the NuGet package and Windows version metadata to
 `0.4.0-preview1`. The Electron application version and installer filename use
@@ -69,7 +70,8 @@ No code-signing credentials are configured in this repository.
 
 ## Verification status
 
-The installer was built and exercised locally on the development machine.
-Installation, shortcuts, Host Core startup, normal shutdown, Squirrel events,
-uninstallation, and user-data preservation were checked. A clean-machine test
-and the release publication decision remain pending.
+The installer was verified in an independent Windows 11 x64 virtual machine.
+Installation, shortcuts, Host Core startup and shutdown, project save/reopen,
+audio/MIDI playback, uninstallation, and user-data preservation were checked.
+Windows 10 and other platforms have not been verified. Code signing remains
+future work.

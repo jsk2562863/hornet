@@ -483,8 +483,8 @@ and [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 An initial Squirrel.Windows installer path is documented in
 [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md). It produces an unsigned
-0.4.0-preview.1 preview and still requires clean-machine verification before
-publication.
+0.4.0-preview.1 preview. The installer has been verified in an independent
+Windows 11 x64 virtual machine; code signing remains future work.
 
 ## 9. Common setup problems and solutions
 

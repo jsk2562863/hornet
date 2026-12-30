@@ -171,7 +171,8 @@ The existing `make:win` AppX path and generic Windows packaging path run the
 staging step. No Host Core binary is assumed to be committed in the main
 repository. The separate Squirrel.Windows installer path is documented in
 [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md); it is currently an unsigned
-preview and has not been clean-machine verified.
+preview and has been verified in an independent Windows 11 x64 virtual machine.
+Code signing remains future work.
 
 ## Verification scope and current limits
 
@@ -179,5 +180,5 @@ preview and has not been clean-machine verified.
 - Windows packaged Electron is the only target for automatic lifecycle
   management; macOS/Linux and production browser support remain out of scope.
 - Optional AI tools are not included in the Core or packaged with it.
-- The Squirrel installer is an unsigned preview. Code signing and clean-machine
-  verification remain future work.
+- The Squirrel installer is an unsigned preview. Code signing and verification
+  of Windows 10 and other platforms remain future work.
