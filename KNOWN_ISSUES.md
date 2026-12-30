@@ -20,13 +20,15 @@ Hornet is in early development. This document lists current limitations and publ
 ## Platform and UI
 
 - **Windows-first.** Current Host paths, setup, and development workflow are Windows-oriented. macOS/Linux and cross-platform setup are not yet supported.
-- **Electron branding and packaging are incomplete.** Product name and bundle identifiers use provisional Hornet values, publisher identity comes from signing environment variables, and there is still no verified installer/clean-machine package. The application icons and AppX assets now use the Hornet icon; the web app remains the primary development surface.
+- **Electron branding and packaging are incomplete.** Product name and bundle identifiers use provisional Hornet values, publisher identity comes from signing environment variables, and there is still no clean-machine-verified public package. An unsigned 0.4.0-preview.1 Squirrel.Windows installer can now be built; see [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md). The application icons and AppX assets use the Hornet icon; the web app remains the primary development surface.
 - **Chinese-first UI.** English UI coverage and user documentation are incomplete.
 
 ## Testing and packaging
 
 - Local app unit tests, type checking, and the production build are used during development. End-to-end tests and the Hornet-specific test environment are currently outside this repository.
-- There is no Hornet installer or verified clean-machine distribution yet.
+- An unsigned Squirrel.Windows installer preview exists, but it has not been
+  clean-machine verified or published. See
+  [WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md).
 - CI checks were inherited from Signal and do not yet cover Hornet's Host Core integration or end-to-end workflows.
 
 ## SoundFont licensing

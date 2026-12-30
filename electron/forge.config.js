@@ -2,6 +2,7 @@ require("dotenv").config()
 
 const fs = require("fs")
 const path = require("path")
+const packageJson = require("./package.json")
 
 const platformArgument = process.argv.find(
   (argument) => argument === "--platform" || argument.startsWith("--platform="),
@@ -11,6 +12,7 @@ const platform =
     ? process.argv[process.argv.indexOf(platformArgument) + 1]
     : platformArgument?.split("=")[1]
 const targetPlatform = platform || process.platform
+const buildIdentifier = process.env.HORNET_BUILD_ID?.trim()
 
 const packagerConfig = {
   appCategoryType: "public.app-category.music",
@@ -57,6 +59,12 @@ const packagerConfig = {
     ],
     LSMultipleInstancesProhibited: true,
   },
+}
+
+if (process.env.HORNET_ELECTRON_ZIP_DIR) {
+  packagerConfig.electronZipDir = path.resolve(
+    process.env.HORNET_ELECTRON_ZIP_DIR,
+  )
 }
 
 if (targetPlatform === "win32") {
@@ -113,6 +121,7 @@ switch (platform) {
 }
 
 module.exports = {
+  buildIdentifier: buildIdentifier || undefined,
   packagerConfig,
   makers: [
     {
@@ -132,6 +141,21 @@ module.exports = {
         manifest: "./appxmanifest.xml",
         assets: "./appx_assets",
         makePri: true, // https://github.com/electron-userland/electron-windows-store/issues/93
+      },
+    },
+    {
+      name: "@electron-forge/maker-squirrel",
+      config: {
+        name: "Hornet",
+        authors: "Hornet contributors",
+        // Squirrel uses the package description as Setup.exe's ProductName.
+        description: "Hornet",
+        iconUrl:
+          "https://raw.githubusercontent.com/jsk2562863/hornet/main/electron/icons/icon.ico",
+        setupIcon: path.join(__dirname, "icons", "icon.ico"),
+        setupExe: `Hornet-Setup-${packageJson.version}.exe`,
+        noMsi: true,
+        vendorDirectory: path.join(__dirname, ".cache", "squirrel", "vendor"),
       },
     },
   ],

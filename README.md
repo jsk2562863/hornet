@@ -72,6 +72,7 @@ The full local workflow additionally needs the Host Core. The bundled default So
 - `ASSET_INVENTORY.md` — artwork, soundfont, branding, font, and third-party asset provenance/licensing evidence and open decisions.
 - `THIRD_PARTY_NOTICES.md` — third-party software/font notices and unresolved asset provenance.
 - `third_party/licenses/` — full license texts referenced by the third-party notices.
+- `WINDOWS_INSTALLER.md` — unsigned Squirrel.Windows preview build instructions and current verification status.
 - `ARCHITECTURE.md` — current architecture and boundaries.
 - `ROADMAP.md` — planned work and priorities.
 - `KNOWN_ISSUES.md` — current limitations and release risks.

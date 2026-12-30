@@ -481,6 +481,11 @@ AppX path. The packaging commands in this section were not completed
 end-to-end during this documentation verification; see [HOST_CORE.md](HOST_CORE.md)
 and [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+An initial Squirrel.Windows installer path is documented in
+[WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md). It produces an unsigned
+0.4.0-preview.1 preview and still requires clean-machine verification before
+publication.
+
 ## 9. Common setup problems and solutions
 
 ### `npm` or `pnpm` is blocked by PowerShell

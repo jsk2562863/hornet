@@ -167,9 +167,11 @@ stages it. Electron Forge's `extraResource` copies `electron/host-core` to
 - A missing or invalid artifact makes Windows packaging fail rather than
   silently producing an app without project-file support.
 
-The existing `make:win` path and generic Windows packaging path run the staging
-step. No Host Core binary is assumed to be committed in the main repository.
-Building an installer and code signing remain future packaging work.
+The existing `make:win` AppX path and generic Windows packaging path run the
+staging step. No Host Core binary is assumed to be committed in the main
+repository. The separate Squirrel.Windows installer path is documented in
+[WINDOWS_INSTALLER.md](WINDOWS_INSTALLER.md); it is currently an unsigned
+preview and has not been clean-machine verified.
 
 ## Verification scope and current limits
 
@@ -177,4 +179,5 @@ Building an installer and code signing remain future packaging work.
 - Windows packaged Electron is the only target for automatic lifecycle
   management; macOS/Linux and production browser support remain out of scope.
 - Optional AI tools are not included in the Core or packaged with it.
-- Code signing and a public installer are still future packaging work.
+- The Squirrel installer is an unsigned preview. Code signing and clean-machine
+  verification remain future work.

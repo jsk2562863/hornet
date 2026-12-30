@@ -1,5 +1,6 @@
 import { app, BrowserWindow, Menu, protocol, shell } from "electron"
 import log from "electron-log"
+import squirrelStartup from "electron-squirrel-startup"
 import windowStateKeeper from "electron-window-state"
 import { existsSync } from "fs"
 import path from "path"
@@ -18,6 +19,14 @@ import { registerIpcMain } from "./ipcMain"
 import { menuTemplate } from "./menu"
 
 const isMas = process.mas === true
+const isSquirrelStartup = squirrelStartup
+
+// Squirrel launches the app with helper arguments for install, update, and
+// uninstall. Let electron-squirrel-startup handle shortcuts and exit before
+// this app can create a window or start Host Core.
+if (isSquirrelStartup) {
+  app.quit()
+}
 
 log.initialize()
 
@@ -47,7 +56,8 @@ let openFilePath: string | null = null
 
 const ipc = new Ipc()
 
-const manageHostCore = app.isPackaged && process.platform === "win32"
+const manageHostCore =
+  !isSquirrelStartup && app.isPackaged && process.platform === "win32"
 let hostManager: HostCoreManager | null = null
 let hostStatus: HostStatus = manageHostCore
   ? { state: "starting", message: "Host Core 正在启动…" }
@@ -249,6 +259,10 @@ const createWindow = (): void => {
 // Some APIs can only be used after this event occurs.
 app.on("ready", async () => {
   log.info("electron:event:ready")
+  if (isSquirrelStartup) {
+    app.quit()
+    return
+  }
   if (manageHostCore) {
     await startHostCore()
     try {

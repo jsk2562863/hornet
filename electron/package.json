@@ -1,8 +1,9 @@
 {
   "name": "hornet-desktop",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.0-preview.1",
   "productName": "Hornet",
+  "description": "A local-first audio and MIDI workbench for composition and transcription.",
   "main": "dist/index.js",
   "license": "MIT",
   "scripts": {
@@ -11,6 +12,7 @@
     "build": "rollup -c --bundleConfigAsCjs",
     "prepare-host-core": "node ./scripts/prepare-host-core.js",
     "prepare-host-core:win": "node ./scripts/prepare-host-core.js --platform=win32",
+    "prepare-squirrel-vendor": "node ./scripts/prepare-squirrel-vendor.js",
     "package": "npm run prepare-host-core && npm run build && electron-forge package",
     "package:darwin": "npm run build && electron-forge package --platform=darwin",
     "test:host-core": "tsc -p tsconfig.host-core-test.json && node --test --test-concurrency=1 test/hostCore.test.cjs",
@@ -20,6 +22,7 @@
     "make:mas": "npm run make -- --arch=universal --platform=mas",
     "make:darwin": "npm run make -- --platform=darwin",
     "make:win": "npm run prepare-host-core:win && npm run generate-appx-manifest && npm run make -- --platform=win32",
+    "make:win:squirrel": "npm run prepare-host-core:win && npm run prepare-squirrel-vendor && npm run build && electron-forge make --platform=win32 --arch=x64 --targets=@electron-forge/maker-squirrel",
     "publish": "electron-forge publish",
     "generate-icns": "./scripts/generate-icns.sh src/icons/Icon-macOS.png ./icons/icon.icns"
   },
@@ -28,6 +31,7 @@
     "@electron-forge/cli": "7.4.0",
     "@electron-forge/maker-appx": "^7.4.0",
     "@electron-forge/maker-pkg": "^7.4.0",
+    "@electron-forge/maker-squirrel": "^7.4.0",
     "@rollup/plugin-commonjs": "^26.0.1",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^15.2.3",
@@ -41,6 +45,7 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "electron-log": "^5.1.7",
+    "electron-squirrel-startup": "^1.0.1",
     "electron-window-state": "^5.0.3"
   }
 }

@@ -20,7 +20,8 @@
     "package:electron": "pnpm run build:electron && npm run package --prefix electron",
     "make:electron": "pnpm run build:electron && npm run make:mas --prefix electron",
     "make:darwin": "pnpm run build:electron && npm run make:darwin --prefix electron",
-    "make:win": "pnpm run build:electron && npm run make:win --prefix electron"
+    "make:win": "pnpm run build:electron && npm run make:win --prefix electron",
+    "make:win:squirrel": "pnpm run build:electron && npm run make:win:squirrel --prefix electron"
   },
   "author": "Hornet contributors",
   "license": "MIT",
