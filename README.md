@@ -75,6 +75,7 @@ The full local workflow additionally needs the Host Core. The bundled default So
 - `WINDOWS_INSTALLER.md` — unsigned Squirrel.Windows preview build instructions and current verification status.
 - `ARCHITECTURE.md` — current architecture and boundaries.
 - `ROADMAP.md` — planned work and priorities.
+- [FAQ.md](FAQ.md) — frequently asked questions about Hornet's scope, workflow, and roadmap.
 - `KNOWN_ISSUES.md` — current limitations and release risks.
 - `CONTRIBUTING.md` — development and contribution guidelines.
 
@@ -85,3 +86,7 @@ See [LICENSE](LICENSE). Hornet-specific code and contributions are intended to b
 ## Contributing
 
 Contributions and bug reports are welcome. Hornet is in early development; please read [CONTRIBUTING.md](CONTRIBUTING.md) first and avoid posting personal project data, `.dhf` files, or audio recordings in issues and pull requests.
+
+## FAQ
+
+See [FAQ.md](FAQ.md) for answers about Hornet's scope, workflow, and roadmap.
